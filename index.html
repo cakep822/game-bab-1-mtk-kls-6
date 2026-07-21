@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan Pecahan: Fraction Hero</title>
+    <style>
+        :root {
+            /* Light Theme Colors */
+            --bg-body: #e0f2fe;
+            --bg-card: #ffffff;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --secondary: #f59e0b;
+            --secondary-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --modal-overlay: rgba(0, 0, 0, 0.6);
+            --font-main: 'Comic Sans MS', 'Segoe UI', system-ui, sans-serif;
+            --game-bg: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 100%);
+            --ground: #22c55e;
+        }
+
+        .dark-mode {
+            /* Dark Theme Colors */
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --primary: #38bdf8;
+            --primary-hover: #7dd3fc;
+            --secondary: #fbbf24;
+            --secondary-hover: #fcd34d;
+            --success: #34d399;
+            --danger: #f87171;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            --game-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            --ground: #064e3b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            max-height: 900px;
+            position: relative;
+            background: var(--bg-card);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        @media (min-width: 801px) {
+            #app-container {
+                height: 95vh;
+                border-radius: 24px;
+                border: 4px solid var(--border-color);
+            }
+        }
+
+        h1, h2, h3 { line-height: 1.2; text-align: center; }
+        h1 { font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem; text-shadow: 2px 2px 0 rgba(0,0,0,0.1); }
+        .dark-mode h1 { text-shadow: 2px 2px 0 rgba(0,0,0,0.4); }
+        p { margin-bottom: 1rem; line-height: 1.5; text-align: center; }
+
+        button {
+            font-family: var(--font-main);
+            border: none;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: bold;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            box-shadow: 0 6px 0 var(--primary-hover);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 300px;
+            margin: 10px auto;
+            text-transform: uppercase;
+        }
+        .btn:active { transform: translateY(6px); box-shadow: 0 0px 0 var(--primary-hover); }
+        
+        .btn-gold { background: var(--secondary); color: #78350f; box-shadow: 0 6px 0 var(--secondary-hover); }
+        .btn-gold:active { box-shadow: 0 0px 0 var(--secondary-hover); }
+        
+        .btn-green { background: var(--success); color: white; box-shadow: 0 6px 0 #047857; }
+        .btn-green:active { box-shadow: 0 0px 0 #047857; }
+
+        .btn-danger { background: var(--danger); color: white; box-shadow: 0 6px 0 #b91c1c; }
+        .btn-danger:active { box-shadow: 0 0px 0 #b91c1c; }
+
+        .top-bar {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 0 var(--border-color);
+        }
+        .icon-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border-color); }
+
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            background: var(--bg-card);
+            transition: opacity 0.3s, transform 0.3s;
+            overflow-y: auto;
+        }
+        .hidden { display: none !important; opacity: 0; pointer-events: none; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* Fraction CSS */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 5px;
+            font-weight: bold;
+        }
+        .frac > span:first-child { padding-bottom: 2px; }
+        .frac > span:last-child { padding-top: 2px; border-top: 3px solid var(--text-main); }
+        .math-text { font-size: 2.5rem; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+        .operator { color: var(--primary); margin: 0 5px; }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: var(--bg-body);
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .hud-item { display: flex; flex-direction: column; align-items: center; }
+        .hud-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .game-view {
+            height: 150px;
+            background: var(--game-bg);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid var(--border-color);
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .ground { height: 30px; background: var(--ground); width: 100%; border-top: 3px solid rgba(0,0,0,0.2); }
+        
+        .hero {
+            position: absolute;
+            bottom: 30px;
+            left: 10%;
+            font-size: 4rem;
+            transition: left 0.5s ease-in-out, transform 0.2s;
+            z-index: 5;
+        }
+        .crystal {
+            position: absolute;
+            bottom: 40px;
+            right: 10%;
+            font-size: 2.5rem;
+            animation: float 2s infinite ease-in-out;
+        }
+        
+        .progress-bar-container { width: 100%; height: 20px; background: rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 15px; position: relative; border: 2px solid var(--border-color);}
+        .dark-mode .progress-bar-container { background: rgba(255,255,255,0.1); }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+        
+        .timer-container { width: 100%; height: 12px; background: rgba(0,0,0,0.1); border-radius: 6px; overflow: hidden; margin-bottom: 15px; }
+        .timer-fill { height: 100%; background: var(--danger); width: 100%; transition: width 1s linear; }
+
+        .question-card {
+            background: var(--bg-body);
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .opt-btn {
+            background: var(--bg-card);
+            border: 3px solid var(--border-color);
+            border-radius: 15px;
+            padding: 15px 5px;
+            font-size: 1.8rem;
+            color: var(--text-main);
+            box-shadow: 0 5px 0 var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+        }
+        .opt-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 var(--border-color); }
+        .opt-btn.correct { background: var(--success); color: white; border-color: #047857; box-shadow: 0 5px 0 #064e3b; }
+        .opt-btn.wrong { background: var(--danger); color: white; border-color: #b91c1c; box-shadow: 0 5px 0 #7f1d1d; }
+        .opt-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+        .opt-btn.hint-hide { opacity: 0; pointer-events: none; }
+
+        .powerup-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .pu-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 0 var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            position: relative;
+        }
+        .pu-btn:active:not(.disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--border-color); }
+        .pu-btn.disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+        .pu-badge { position: absolute; top: -8px; right: -8px; background: var(--danger); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; font-weight: bold; }
+
+        /* Modals */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-overlay);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 50; backdrop-filter: blur(3px);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: var(--bg-card); padding: 30px; border-radius: 24px;
+            text-align: center; width: 90%; max-width: 450px;
+            border: 4px solid var(--primary);
+            transform: scale(0.8); transition: transform 0.3s;
+            box-shadow: var(--shadow);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+
+        .expl-box {
+            background: var(--bg-body); padding: 15px; border-radius: 15px;
+            margin: 15px 0; font-size: 1.5rem;
+            display: flex; flex-direction: column; gap: 10px; align-items: center;
+            border: 2px dashed var(--primary);
+        }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes bounceWalk { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-15px) rotate(10deg); } 75% { transform: translateY(-5px) rotate(-10deg); } }
+        
+        .shake { animation: shake 0.4s; }
+        .pop { animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .walking { animation: bounceWalk 0.5s; }
+
+        .combo-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            font-size: 4rem; font-weight: 900; color: var(--secondary);
+            text-shadow: 2px 2px 0px white, -2px -2px 0px white, 2px -2px 0px white, -2px 2px 0px white;
+            z-index: 30; opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: none;
+        }
+        .dark-mode .combo-text { text-shadow: 2px 2px 0px black, -2px -2px 0px black; }
+        .combo-text.show { transform: translate(-50%, -50%) scale(1) rotate(-5deg); opacity: 1; }
+
+        .floating-score {
+            position: fixed; font-size: 2rem; font-weight: bold; color: var(--success);
+            text-shadow: 1px 1px 0px white; pointer-events: none; z-index: 100;
+            animation: floatUp 1s forwards;
+        }
+        .floating-score.negative { color: var(--danger); }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-60px) scale(1.5); } }
+
+        /* Result Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .stat-card { background: var(--bg-body); padding: 15px; border-radius: 15px; text-align: center; border: 1px solid var(--border-color); }
+        .stat-val { font-size: 1.8rem; font-weight: bold; color: var(--primary); margin-top: 5px; }
+
+        /* Confetti */
+        .confetti { position: absolute; width: 10px; height: 10px; z-index: 99; pointer-events: none; }
+
+        /* Boss Mode */
+        .boss-bg { background: linear-gradient(180deg, #7f1d1d 0%, #b91c1c 100%) !important; }
+        .boss-alert { color: var(--danger); animation: pulse 1s infinite; font-weight: bold; font-size: 1.5rem; margin-bottom:10px; display: none;}
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="top-bar">
+        <button class="icon-btn" id="btn-theme" title="Mode Gelap/Terang">🌙</button>
+        <button class="icon-btn" id="btn-sound" title="Suara ON/OFF">🔊</button>
+        <button class="icon-btn" id="btn-fullscreen" title="Layar Penuh">🔲</button>
+    </div>
+
+    <!-- MAIN MENU SCREEN -->
+    <div id="screen-menu" class="screen fade-in" style="justify-content: center; align-items: center;">
+        <div style="font-size: 6rem; animation: float 3s infinite; margin-bottom: 10px;">🦸‍♂️✨</div>
+        <h1>Petualangan Pecahan:<br>Fraction Hero</h1>
+        <p style="font-size: 1.2rem; color: var(--text-muted);">Matematika Kelas 6 SD</p>
+        
+        <div class="hud" style="margin: 20px 0; width: 100%; max-width: 400px; display: flex; justify-content: space-around;">
+            <div class="hud-item">
+                <span class="hud-label">Skor Tertinggi</span>
+                <span style="font-size:1.5rem; color:var(--secondary)">⭐ <span id="menu-highscore">0</span></span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Medali Terbaik</span>
+                <span style="font-size:1.8rem;" id="menu-medal">➖</span>
+            </div>
+        </div>
+
+        <button class="btn btn-gold" onclick="game.startGame(1)" style="font-size: 1.5rem; padding: 20px;">▶️ Mulai Petualangan</button>
+        <button class="btn" onclick="game.showScreen('screen-tutorial')">📖 Cara Bermain</button>
+        <button class="btn btn-danger" onclick="game.resetData()" style="font-size:0.9rem; max-width: 150px; margin-top: 30px;">🗑️ Reset Data</button>
+    </div>
+
+    <!-- TUTORIAL SCREEN -->
+    <div id="screen-tutorial" class="screen hidden" style="justify-content: center;">
+        <h1>Cara Bermain</h1>
+        <div class="question-card" style="text-align: left; font-size: 1.1rem; line-height: 1.6;">
+            <p>🎯 <strong>Misi:</strong> Bantu Pahlawan mengumpulkan kristal dengan menjawab soal perkalian pecahan.</p>
+            <p>❤️ <strong>Nyawa:</strong> Kamu punya 3 nyawa. Salah jawab = nyawa berkurang.</p>
+            <p>⏱️ <strong>Waktu:</strong> Tiap soal ada batas waktunya. Jangan sampai kehabisan!</p>
+            <p>🔥 <strong>Combo & Bonus:</strong> Jawab cepat (< 5 detik) dapat bonus poin. Jawab 5 beruntun dapat Combo!</p>
+            <p>⚡ <strong>Power-Up:</strong> Kumpulkan dan gunakan saat kesulitan.</p>
+            <hr style="margin: 10px 0; border-color: var(--border-color);">
+            <p><strong>Level:</strong> Terdapat 5 Level. Level 5 adalah Boss Battle!</p>
+        </div>
+        <button class="btn btn-green" onclick="game.showScreen('screen-menu')">Mengerti! 👍</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen hidden" style="padding-top: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+            <button class="icon-btn" onclick="game.pauseGame()" style="width:35px; height:35px;">⏸️</button>
+            <div id="boss-alert" class="boss-alert">☠️ BOSS BATTLE ☠️</div>
+            <div id="ui-level" style="font-weight: bold; font-size: 1.2rem; background: var(--bg-body); padding: 5px 15px; border-radius: 20px; border: 2px solid var(--primary);">Lvl 1</div>
+        </div>
+
+        <!-- HUD -->
+        <div class="hud">
+            <div class="hud-item"><span class="hud-label">Skor</span><span id="ui-score" style="color:var(--secondary)">⭐ 0</span></div>
+            <div class="hud-item"><span class="hud-label">Nyawa</span><span id="ui-lives" style="letter-spacing: 2px;">❤️❤️❤️</span></div>
+            <div class="hud-item"><span class="hud-label">Progres</span><span id="ui-progress-text">1/10</span></div>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="progress-bar-container">
+            <div id="ui-progress-bar" class="progress-fill"></div>
+        </div>
+
+        <!-- Game Visual Canvas -->
+        <div class="game-view" id="game-view">
+            <div class="hero" id="hero-char">🧙‍♂️</div>
+            <div class="crystal" id="target-crystal">💎</div>
+            <div class="ground"></div>
+        </div>
+
+        <!-- Powerups -->
+        <div class="powerup-bar">
+            <button class="pu-btn disabled" id="pu-double" onclick="game.usePowerup('double')" title="Double Score (3 Soal)">
+                <span>2️⃣✖️</span><span style="font-size:0.7rem">Skor 2x</span><span class="pu-badge" id="badge-double">0</span>
+            </button>
+            <button class="pu-btn disabled" id="pu-freeze" onclick="game.usePowerup('freeze')" title="Hentikan Waktu (5s)">
+                <span>❄️</span><span style="font-size:0.7rem">Freeze</span><span class="pu-badge" id="badge-freeze">0</span>
+            </button>
+            <button class="pu-btn disabled" id="pu-hint" onclick="game.usePowerup('hint')" title="Hapus 2 Pilihan Salah">
+                <span>💡</span><span style="font-size:0.7rem">Hint</span><span class="pu-badge" id="badge-hint">0</span>
+            </button>
+            <button class="pu-btn disabled" id="pu-life" onclick="game.usePowerup('life')" title="Tambah 1 Nyawa">
+                <span>❤️</span><span style="font-size:0.7rem">+Nyawa</span><span class="pu-badge" id="badge-life">0</span>
+            </button>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-container"><div id="ui-timer" class="timer-fill"></div></div>
+
+        <!-- Question Area -->
+        <div class="question-card" id="q-card">
+            <div id="math-problem" class="math-text">
+                <!-- Generated dynamically -->
+            </div>
+        </div>
+        
+        <!-- Options -->
+        <div class="options-grid" id="options-grid">
+            <!-- Buttons generated dynamically -->
+        </div>
+
+        <div id="combo-display" class="combo-text">COMBO x5!</div>
+    </div>
+
+    <!-- EXPLANATION MODAL -->
+    <div id="modal-explanation" class="modal-overlay">
+        <div class="modal-content">
+            <div id="expl-icon" style="font-size: 4rem; margin-bottom: 10px;">✅</div>
+            <h2 id="expl-title" style="color:var(--success)">Tepat Sekali!</h2>
+            <p id="expl-msg">Kamu mendapat poin tambahan.</p>
+            
+            <div class="expl-box" id="expl-steps">
+                <!-- Math steps here -->
+            </div>
+            
+            <button class="btn btn-green" id="btn-next-q" onclick="game.nextQuestion()">Lanjut ➡️</button>
+        </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="modal-overlay">
+        <div class="modal-content">
+            <h1 style="color: var(--secondary)">Game Dijeda</h1>
+            <p>Istirahat sebentar, Pahlawan?</p>
+            <button class="btn btn-green" onclick="game.resumeGame()">Lanjutkan ▶️</button>
+            <button class="btn btn-danger" onclick="game.quitGame()">Keluar ke Menu 🚪</button>
+        </div>
+    </div>
+
+    <!-- RESULT / END SCREEN -->
+    <div id="screen-result" class="screen hidden" style="justify-content: center;">
+        <div style="font-size: 5rem; animation: pop 1s forwards;" id="res-icon">🏆</div>
+        <h1 id="res-title">Permainan Selesai!</h1>
+        <p id="res-subtitle" style="font-size:1.2rem;">Kerja bagus, Pahlawan Pecahan!</p>
+        
+        <div class="question-card" style="padding: 15px;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="hud-label">Skor Akhir</div>
+                    <div class="stat-val" id="res-score">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="hud-label">Medali</div>
+                    <div class="stat-val" id="res-medal" style="font-size: 2.5rem;">➖</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--success)">
+                    <div class="hud-label" style="color:var(--success)">Benar ✅</div>
+                    <div class="stat-val" id="res-correct" style="color:var(--success)">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--danger)">
+                    <div class="hud-label" style="color:var(--danger)">Salah ❌</div>
+                    <div class="stat-val" id="res-wrong" style="color:var(--danger)">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="hud-label">Akurasi</div>
+                    <div class="stat-val" id="res-acc">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="hud-label">Level Capai</div>
+                    <div class="stat-val" id="res-level">1</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn btn-gold" onclick="game.startGame(1)">Main Lagi 🔄</button>
+            <button class="btn" onclick="game.showScreen('screen-menu')">Ke Menu Utama</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * AUDIO ENGINE - Synthesizer using Web Audio API
+ */
+class AudioEngine {
+    constructor() {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.enabled = true;
+    }
+    toggle() { this.enabled = !this.enabled; return this.enabled; }
+    play(type) {
+        if (!this.enabled) return;
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        const now = this.ctx.currentTime;
+
+        switch (type) {
+            case 'click':
+                osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.exponentialRampToValueAtTime(200, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1); break;
+            case 'correct':
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(800, now + 0.1); osc.frequency.setValueAtTime(1200, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4); break;
+            case 'wrong':
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.exponentialRampToValueAtTime(60, now + 0.3);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3); break;
+            case 'powerup':
+                osc.type = 'square'; osc.frequency.setValueAtTime(300, now); osc.frequency.linearRampToValueAtTime(900, now + 0.2);
+                gain.gain.setValueAtTime(0.05, now); gain.gain.linearRampToValueAtTime(0, now + 0.2);
+                osc.start(now); osc.stop(now + 0.2); break;
+            case 'levelup':
+                [440, 554, 659, 880].forEach((freq, i) => {
+                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                    o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(this.ctx.destination);
+                    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.1, now + i*0.1 + 0.05); g.gain.linearRampToValueAtTime(0, now + i*0.1 + 0.4);
+                    o.start(now + i*0.1); o.stop(now + i*0.1 + 0.4);
+                }); break;
+            case 'gameover':
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.linearRampToValueAtTime(80, now + 1.5);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 1.5);
+                osc.start(now); osc.stop(now + 1.5); break;
+            case 'bossHit':
+                osc.type = 'square'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(50, now+0.2);
+                gain.gain.setValueAtTime(0.2, now); gain.gain.linearRampToValueAtTime(0, now+0.2);
+                osc.start(now); osc.stop(now+0.2); break;
+        }
+    }
+}
+const audio = new AudioEngine();
+
+/**
+ * MATH HELPERS
+ */
+const MathUtils = {
+    gcd: (a, b) => b === 0 ? a : MathUtils.gcd(b, a % b),
+    simplify: (n, d) => {
+        if (n === 0) return { w: 0, n: 0, d: 1 };
+        let g = Math.abs(MathUtils.gcd(n, d));
+        n /= g; d /= g;
+        if (d === 1) return { w: n, n: 0, d: 1 }; // Whole number
+        return { w: 0, n: n, d: d }; // Pure fraction (we won't use mixed numbers for simplicity in 6th grade basic level, keep as improper if n>d)
+    },
+    fmtHTML: (obj) => {
+        if (obj.w !== 0 && obj.n === 0) return `<span>${obj.w}</span>`;
+        return `<div class="frac"><span>${obj.n}</span><span>${obj.d}</span></div>`;
+    },
+    fmtSimpleStr: (n, d) => {
+        if (d === 1) return n.toString();
+        return `<div class="frac" style="font-size:0.8em"><span>${n}</span><span>${d}</span></div>`;
+    }
+};
+
+class QuestionGen {
+    static generate(level) {
+        let A, n, d, type;
+        type = Math.random() > 0.5 ? 'nxF' : 'Fxn'; // Natural x Fraction or Fraction x Natural
+
+        // L1: small nums, no simplification needed (A*n < d) or simple.
+        if (level === 1) {
+            d = this.randInt(3, 7);
+            n = this.randInt(1, d - 1);
+            A = this.randInt(2, Math.max(2, Math.floor(d/n))); // Ensure result is usually proper
+        } 
+        // L2: Larger denominators
+        else if (level === 2) {
+            d = this.randInt(6, 15);
+            n = this.randInt(1, d - 1);
+            A = this.randInt(3, 8);
+        }
+        // L3: Requires simplification
+        else if (level === 3 || level === 4) {
+            d = this.randInt(4, 12);
+            // Ensure gcd(A*n, d) > 1
+            let valid = false;
+            while(!valid) {
+                A = this.randInt(2, 10);
+                n = this.randInt(1, d - 1);
+                if (MathUtils.gcd(A * n, d) > 1) valid = true;
+            }
+        }
+        // L5 (Boss): Harder numbers, improper fractions allowed
+        else {
+            d = this.randInt(5, 20);
+            n = this.randInt(2, 12);
+            A = this.randInt(5, 15);
+        }
+
+        let rawNum = A * n;
+        let ansObj = MathUtils.simplify(rawNum, d);
+
+        // Generate Distractors (Common Mistakes)
+        let options = [{ obj: ansObj, isCorrect: true }];
+        
+        let mistakes = [
+            MathUtils.simplify(A * d + n, d), // Added whole to numerator
+            MathUtils.simplify(n, A * d),     // Multiplied denom instead
+            MathUtils.simplify(A + n, d),     // Added instead of multiply
+            MathUtils.simplify(Math.max(1, rawNum - n), d), // Off by one step
+            MathUtils.simplify(rawNum, Math.max(1, d - 1))  // Wrong denom
+        ];
+
+        for(let m of mistakes) {
+            if (options.length >= 4) break;
+            // Ensure uniqueness
+            if (!options.some(opt => opt.obj.w === m.w && opt.obj.n === m.n && opt.obj.d === m.d)) {
+                options.push({ obj: m, isCorrect: false });
+            }
+        }
+        
+        // Fill random if needed
+        while(options.length < 4) {
+            let randNum = rawNum + this.randInt(-5, 5);
+            if(randNum <= 0) randNum = rawNum + 2;
+            let randObj = MathUtils.simplify(randNum, d);
+            if (!options.some(opt => JSON.stringify(opt.obj) === JSON.stringify(randObj))) {
+                options.push({ obj: randObj, isCorrect: false });
+            }
+        }
+
+        options.sort(() => Math.random() - 0.5);
+
+        return { A, n, d, rawNum, ansObj, options, type };
+    }
+    static randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+}
+
+class FractionGame {
+    constructor() {
+        this.loadData();
+        this.cacheDOM();
+        this.bindEvents();
+        this.applyTheme();
+    }
+
+    loadData() {
+        let saved;
+        try { saved = JSON.parse(localStorage.getItem('fracHeroSave')); } catch(e){}
+        this.pData = saved || { highscore: 0, medal: '➖', theme: 'light' };
+    }
+    saveData() {
+        try { localStorage.setItem('fracHeroSave', JSON.stringify(this.pData)); } catch(e){}
+    }
+    resetData() {
+        if(confirm("Yakin ingin mereset skor tertinggi dan medali?")) {
+            localStorage.removeItem('fracHeroSave');
+            this.loadData();
+            this.updateMenuHUD();
+            alert("Data direset.");
+        }
+    }
+
+    cacheDOM() {
+        this.scr = {
+            menu: document.getElementById('screen-menu'),
+            tutorial: document.getElementById('screen-tutorial'),
+            game: document.getElementById('screen-game'),
+            result: document.getElementById('screen-result')
+        };
+        this.modals = {
+            expl: document.getElementById('modal-explanation'),
+            pause: document.getElementById('modal-pause')
+        };
+        this.ui = {
+            level: document.getElementById('ui-level'), score: document.getElementById('ui-score'),
+            lives: document.getElementById('ui-lives'), progBar: document.getElementById('ui-progress-bar'),
+            progTxt: document.getElementById('ui-progress-text'), timer: document.getElementById('ui-timer'),
+            math: document.getElementById('math-problem'), opts: document.getElementById('options-grid'),
+            hero: document.getElementById('hero-char'), target: document.getElementById('target-crystal'),
+            gameView: document.getElementById('game-view'), bossAlert: document.getElementById('boss-alert')
+        };
+        this.puBadges = { double: document.getElementById('badge-double'), freeze: document.getElementById('badge-freeze'), hint: document.getElementById('badge-hint'), life: document.getElementById('badge-life') };
+        
+        this.updateMenuHUD();
+    }
+
+    bindEvents() {
+        document.getElementById('btn-theme').onclick = () => { this.pData.theme = this.pData.theme === 'light' ? 'dark' : 'light'; this.applyTheme(); this.saveData(); audio.play('click'); };
+        document.getElementById('btn-sound').onclick = (e) => { e.target.innerText = audio.toggle() ? '🔊' : '🔇'; };
+        document.getElementById('btn-fullscreen').onclick = () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+            else document.exitFullscreen();
+            audio.play('click');
+        };
+    }
+
+    applyTheme() { document.body.className = this.pData.theme === 'dark' ? 'dark-mode' : ''; }
+    
+    updateMenuHUD() {
+        document.getElementById('menu-highscore').innerText = this.pData.highscore;
+        document.getElementById('menu-medal').innerText = this.pData.medal;
+    }
+
+    showScreen(name) {
+        audio.play('click');
+        Object.values(this.scr).forEach(s => s.classList.add('hidden'));
+        this.scr[name].classList.remove('hidden');
+    }
+
+    startGame(startLevel = 1) {
+        this.state = {
+            level: startLevel, score: 0, lives: 3, combo: 0,
+            qIndex: 0, qPerLevel: 10, totalCorrect: 0, totalWrong: 0,
+            timerId: null, timeLeft: 0, isPaused: false, isFrozen: false,
+            powerups: { double: 0, freeze: 0, hint: 0, life: 0 },
+            activeDouble: 0, qStartTs: 0
+        };
+        // Give starter powerups if level 1
+        if(startLevel === 1) { this.state.powerups.hint = 1; this.state.powerups.freeze = 1; }
+        
+        this.showScreen('screen-game');
+        this.setupLevel();
+    }
+
+    setupLevel() {
+        this.state.qIndex = 0;
+        this.state.qPerLevel = this.state.level === 5 ? 15 : 10; // Boss has 15
+        
+        this.ui.bossAlert.style.display = this.state.level === 5 ? 'block' : 'none';
+        if(this.state.level === 5) this.ui.gameView.classList.add('boss-bg');
+        else this.ui.gameView.classList.remove('boss-bg');
+        
+        this.updateHUD();
+        this.nextQuestion();
+    }
+
+    nextQuestion() {
+        this.modals.expl.classList.remove('show');
+        this.state.isFrozen = false;
+        
+        if (this.state.qIndex >= this.state.qPerLevel) {
+            this.levelComplete(); return;
+        }
+
+        this.state.currentQ = QuestionGen.generate(this.state.level);
+        this.state.qIndex++;
+        this.state.qStartTs = Date.now();
+        
+        this.renderQuestion();
+        this.updateHUD();
+        this.resetHeroPos();
+        this.startTimer();
+        
+        // Random Powerup Drop (15% chance per question)
+        if(Math.random() < 0.15 && this.state.level < 5) this.dropPowerup();
+    }
+
+    renderQuestion() {
+        let q = this.state.currentQ;
+        let pHTML = q.type === 'nxF' 
+            ? `<span>${q.A}</span> <span class="operator">×</span> <div class="frac"><span>${q.n}</span><span>${q.d}</span></div>`
+            : `<div class="frac"><span>${q.n}</span><span>${q.d}</span></div> <span class="operator">×</span> <span>${q.A}</span>`;
+        pHTML += `<span class="operator">=</span> <span>?</span>`;
+        this.ui.math.innerHTML = pHTML;
+        this.ui.qCard.classList.remove('shake');
+
+        this.ui.opts.innerHTML = '';
+        q.options.forEach((opt) => {
+            let btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerHTML = MathUtils.fmtHTML(opt.obj);
+            btn.onclick = () => this.handleAnswer(opt, btn);
+            this.ui.opts.appendChild(btn);
+        });
+    }
+
+    startTimer() {
+        clearInterval(this.state.timerId);
+        // L1:30s, L2:25s, L3:20s, L4:15s, L5:10s
+        let durations = [30, 25, 20, 15, 10];
+        let totalTime = durations[this.state.level - 1] || 15;
+        this.state.timeLeft = totalTime;
+        
+        this.animateTimerBar(totalTime);
+
+        this.state.timerId = setInterval(() => {
+            if(!this.state.isPaused && !this.state.isFrozen) {
+                this.state.timeLeft--;
+                if(this.state.timeLeft <= 0) {
+                    clearInterval(this.state.timerId);
+                    this.processResult(false, null, true);
+                }
+            }
+        }, 1000);
+    }
+
+    animateTimerBar(seconds) {
+        this.ui.timer.style.transition = 'none';
+        this.ui.timer.style.width = '100%';
+        this.ui.timer.style.background = 'var(--danger)';
+        void this.ui.timer.offsetWidth; // Reflow
+        this.ui.timer.style.transition = `width ${seconds}s linear`;
+        this.ui.timer.style.width = '0%';
+    }
+
+    handleAnswer(option, btn) {
+        clearInterval(this.state.timerId);
+        Array.from(this.ui.opts.children).forEach(b => b.disabled = true);
+        
+        let isFast = (Date.now() - this.state.qStartTs) < 5000;
+
+        if (option.isCorrect) {
+            btn.classList.add('correct');
+            audio.play(this.state.level === 5 ? 'bossHit' : 'correct');
+            this.animateHeroStep();
+        } else {
+            btn.classList.add('wrong');
+            // Show correct answer visually
+            Array.from(this.ui.opts.children).forEach(b => {
+                if(b.innerHTML === MathUtils.fmtHTML(this.state.currentQ.ansObj)) b.classList.add('correct');
+            });
+            audio.play('wrong');
+            this.ui.qCard.classList.add('shake');
+            this.ui.hero.innerText = '💥'; // Obstacle hit
+        }
+        
+        setTimeout(() => this.processResult(option.isCorrect, btn, false, isFast), 1000);
+    }
+
+    processResult(isCorrect, btn, isTimeout, isFast = false) {
+        let earnedPts = 0;
+
+        if (isCorrect) {
+            this.state.totalCorrect++;
+            this.state.combo++;
+            
+            earnedPts = 10;
+            if(isFast) earnedPts += 5;
+            if(this.state.combo >= 5) { earnedPts += 20; this.showFloatText("COMBO BLAZE!", btn || this.ui.qCard); }
+            if(this.state.level === 5) earnedPts += 50;
+            if(this.state.activeDouble > 0) { earnedPts *= 2; this.state.activeDouble--; }
+            
+            this.state.score += earnedPts;
+            if(this.state.combo > 1) this.showCombo();
+            if(btn) this.showFloatText(`+${earnedPts} ⭐`, btn);
+
+        } else {
+            this.state.totalWrong++;
+            this.state.lives--;
+            this.state.combo = 0;
+            if(btn) this.showFloatText(`-1 ❤️`, btn, true);
+            else this.showFloatText(`WAKTU HABIS! -1 ❤️`, this.ui.qCard, true);
+        }
+
+        this.updateHUD();
+        
+        if (this.state.lives <= 0) setTimeout(() => this.gameOver(), 1000);
+        else this.showExplanation(isCorrect, isTimeout, earnedPts);
+    }
+
+    showExplanation(isCorrect, isTimeout, pts) {
+        let q = this.state.currentQ;
+        let title = document.getElementById('expl-title');
+        title.innerText = isCorrect ? "Kerja Bagus!" : (isTimeout ? "Waktu Habis!" : "Kurang Tepat");
+        title.style.color = isCorrect ? "var(--success)" : "var(--danger)";
+        document.getElementById('expl-icon').innerText = isCorrect ? "🌟" : "💡";
+        
+        let msg = isCorrect ? `Skor +${pts}` : "Perhatikan cara menghitungnya:";
+        document.getElementById('expl-msg').innerText = msg;
+
+        // Step by step
+        let html = '';
+        if(q.type === 'nxF') html += `<div>${q.A} × ${MathUtils.fmtSimpleStr(q.n, q.d)}</div>`;
+        else html += `<div>${MathUtils.fmtSimpleStr(q.n, q.d)} × ${q.A}</div>`;
+        
+        html += `<div>= ${MathUtils.fmtSimpleStr(`${q.A} × ${q.n}`, q.d)}</div>`;
+        html += `<div>= ${MathUtils.fmtSimpleStr(q.rawNum, q.d)}</div>`;
+        
+        if (q.rawNum % q.d !== 0 || q.ansObj.d !== q.d) {
+             html += `<div style="color:var(--primary); font-weight:bold; margin-top:10px;">Disederhanakan menjadi:<br>${MathUtils.fmtHTML(q.ansObj)}</div>`;
+        }
+        
+        document.getElementById('expl-steps').innerHTML = html;
+        this.modals.expl.classList.add('show');
+    }
+
+    dropPowerup() {
+        const types = ['double', 'freeze', 'hint', 'life'];
+        let t = types[Math.floor(Math.random()*types.length)];
+        this.state.powerups[t]++;
+        this.updateHUD();
+        this.showFloatText(`Dapat Power-Up!`, this.ui.hero);
+        audio.play('powerup');
+    }
+
+    usePowerup(type) {
+        if(this.state.powerups[type] <= 0 || this.state.isPaused) return;
+        this.state.powerups[type]--;
+        audio.play('powerup');
+
+        if(type === 'double') {
+            this.state.activeDouble += 3;
+            this.showFloatText("SKOR 2X AKTIF!", this.ui.hero);
+        } else if (type === 'freeze') {
+            this.state.isFrozen = true;
+            let curW = window.getComputedStyle(this.ui.timer).width;
+            this.ui.timer.style.transition = 'none'; this.ui.timer.style.width = curW;
+            this.ui.timer.style.background = 'var(--primary)';
+            setTimeout(() => { this.state.isFrozen = false; this.startTimer(); }, 5000);
+        } else if (type === 'hint') {
+            let wrongBtns = Array.from(this.ui.opts.children).filter(b => !b.classList.contains('correct'));
+            wrongBtns.sort(() => Math.random() - 0.5);
+            if(wrongBtns[0]) wrongBtns[0].classList.add('hint-hide');
+            if(wrongBtns[1]) wrongBtns[1].classList.add('hint-hide');
+            document.getElementById('pu-hint').classList.add('disabled');
+        } else if (type === 'life') {
+            if(this.state.lives < 5) this.state.lives++;
+        }
+        this.updateHUD();
+    }
+
+    updateHUD() {
+        this.ui.level.innerText = this.state.level === 5 ? "☠️ BOSS" : `Lvl ${this.state.level}`;
+        this.ui.score.innerText = `⭐ ${this.state.score}`;
+        this.ui.lives.innerText = '❤️'.repeat(Math.max(0, this.state.lives)) + '🖤'.repeat(Math.max(0, 3 - this.state.lives));
+        this.ui.progTxt.innerText = `${this.state.qIndex}/${this.state.qPerLevel}`;
+        this.ui.progBar.style.width = `${(this.state.qIndex / this.state.qPerLevel) * 100}%`;
+
+        // Update Powerup Buttons
+        Object.keys(this.state.powerups).forEach(k => {
+            this.puBadges[k].innerText = this.state.powerups[k];
+            let btn = document.getElementById(`pu-${k}`);
+            if(this.state.powerups[k] > 0) btn.classList.remove('disabled');
+            else btn.classList.add('disabled');
+        });
+    }
+
+    animateHeroStep() {
+        this.ui.hero.innerText = '🦸‍♂️';
+        this.ui.hero.classList.add('walking');
+        let prog = (this.state.qIndex / this.state.qPerLevel);
+        // Move from 10% to 80% left
+        let newLeft = 10 + (prog * 70);
+        this.ui.hero.style.left = `${newLeft}%`;
+        setTimeout(() => this.ui.hero.classList.remove('walking'), 500);
+    }
+    resetHeroPos() {
+        if(this.state.qIndex === 1) this.ui.hero.style.left = '10%';
+        this.ui.hero.innerText = '🧙‍♂️';
+    }
+
+    showFloatText(msg, el, isNeg=false) {
+        const f = document.createElement('div');
+        f.className = `floating-score ${isNeg ? 'negative' : ''}`; f.innerText = msg;
+        const rect = el.getBoundingClientRect();
+        f.style.left = (rect.left + rect.width/2 - 40) + 'px'; f.style.top = rect.top + 'px';
+        document.body.appendChild(f);
+        setTimeout(() => f.remove(), 1000);
+    }
+
+    showCombo() {
+        const c = document.getElementById('combo-display');
+        c.innerText = `COMBO x${this.state.combo}!`;
+        c.classList.add('show');
+        setTimeout(() => c.classList.remove('show'), 1000);
+    }
+
+    pauseGame() {
+        audio.play('click');
+        this.state.isPaused = true;
+        let curW = window.getComputedStyle(this.ui.timer).width;
+        this.ui.timer.style.transition = 'none'; this.ui.timer.style.width = curW;
+        this.modals.pause.classList.add('show');
+    }
+    resumeGame() {
+        audio.play('click');
+        this.state.isPaused = false;
+        this.modals.pause.classList.remove('show');
+        this.startTimer();
+    }
+    quitGame() {
+        this.modals.pause.classList.remove('show');
+        clearInterval(this.state.timerId);
+        this.showScreen('screen-menu');
+    }
+
+    levelComplete() {
+        audio.play('levelup');
+        this.ui.hero.style.left = '80%'; // Reached crystal
+        this.ui.hero.classList.add('walking');
+        
+        setTimeout(() => {
+            if(this.state.level < 5) {
+                this.state.level++;
+                alert(`Selamat! Menuju Level ${this.state.level}`);
+                this.setupLevel();
+            } else {
+                this.winGame();
+            }
+        }, 1000);
+    }
+
+    gameOver() {
+        audio.play('gameover');
+        this.showEndScreen("Game Over", "Nyawa kamu habis!", "☠️");
+    }
+
+    winGame() {
+        audio.play('levelup');
+        this.fireConfetti();
+        this.showEndScreen("Tamat!", "Kamu adalah Master Pecahan!", "👑");
+    }
+
+    showEndScreen(title, subtitle, icon) {
+        document.getElementById('res-icon').innerText = icon;
+        document.getElementById('res-title').innerText = title;
+        document.getElementById('res-subtitle').innerText = subtitle;
+        
+        document.getElementById('res-score').innerText = this.state.score;
+        document.getElementById('res-correct').innerText = this.state.totalCorrect;
+        document.getElementById('res-wrong').innerText = this.state.totalWrong;
+        document.getElementById('res-level').innerText = this.state.level;
+        
+        let total = this.state.totalCorrect + this.state.totalWrong;
+        let acc = total > 0 ? Math.round((this.state.totalCorrect/total)*100) : 0;
+        document.getElementById('res-acc').innerText = `${acc}%`;
+
+        // Determine Medal
+        let medal = '➖';
+        if (this.state.level === 5 && this.state.totalCorrect >= 50) medal = '🏆 Master';
+        else if (this.state.level >= 4) medal = '🥇 Emas';
+        else if (this.state.level >= 3) medal = '🥈 Perak';
+        else if (this.state.level >= 2) medal = '🥉 Perunggu';
+        document.getElementById('res-medal').innerText = medal;
+
+        // Save Highscore
+        if(this.state.score > this.pData.highscore) this.pData.highscore = this.state.score;
+        
+        // Save best medal logic
+        const rank = {'➖':0, '🥉 Perunggu':1, '🥈 Perak':2, '🥇 Emas':3, '🏆 Master':4};
+        if(rank[medal] > rank[this.pData.medal || '➖']) this.pData.medal = medal;
+        
+        this.saveData();
+        this.updateMenuHUD();
+
+        this.showScreen('screen-result');
+    }
+
+    fireConfetti() {
+        const colors = ['#f59e0b', '#10b981', '#38bdf8', '#ef4444', '#a855f7'];
+        for (let i = 0; i < 60; i++) {
+            let c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            c.style.left = Math.random() * 100 + '%'; c.style.top = '-10px';
+            let dur = Math.random() * 2 + 1;
+            let del = Math.random() * 0.5;
+            let rot = Math.random() * 360;
+            let tx = (Math.random() - 0.5) * 200 + 'px';
+            
+            c.style.transition = `all ${dur}s ease-in ${del}s`;
+            c.style.transform = `rotate(${rot}deg)`;
+            document.getElementById('app-container').appendChild(c);
+            
+            setTimeout(() => {
+                c.style.top = '120%'; c.style.transform = `rotate(${rot + 720}deg) translateX(${tx})`;
+            }, 50);
+            setTimeout(() => { if(c.parentNode) c.parentNode.removeChild(c); }, (dur + del) * 1000 + 100);
+        }
+    }
+}
+
+// Initialize
+const game = new FractionGame();
+</script>
+</body>
+</html>
